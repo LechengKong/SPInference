@@ -9,6 +9,32 @@ with a limited budget.
 **Benchmark family:** interactive discovery and experimental design (in the spirit of BoxingGym,
 DiscoveryWorld and ScienceWorld), with an exact, programmatic verifier.
 
+## Why this task is important
+
+Much valuable work is not "apply a known method to given information". It is working out what is
+going on in a system you can only observe through indirect, expensive signals. That is the loop
+these tasks isolate: decide which experiment to run, read a signal you don't yet understand, form
+a hypothesis, test it, and know when you have the answer.
+
+- **In coding,** this is debugging and reverse engineering. An engineer facing an unfamiliar
+  codebase or an undocumented service can read the structure for free (call graphs, dependency
+  links). The feedback that matters, such as a flaky test suite, a benchmark number or an opaque
+  error rate, is indirect and costly to obtain. Fixing the problem means first inferring what that
+  signal measures and which part of the structure is responsible. Patching whatever makes the
+  number go up is the overfitting-patch failure, and it shows up here as submitting the best-scoring
+  guess.
+- **In mathematics,** this is experimental work. You compute examples, notice a pattern, conjecture
+  the rule behind it, and check the conjecture against cases chosen to break it. Here the agent
+  must reverse-engineer an unknown similarity function from carefully designed probes, and then
+  find a short structural rule consistent with every observation. That is conjecture-and-test
+  with an exact answer at the end.
+
+The tasks keep this loop measurable. There is a single correct answer, a verifier that can't be
+gamed, and budgets that make blind search hopeless (it solves almost nothing even with 100 times
+the budget) while leaving ample room for reasoning (the reference solution needs 4 `evaluate`
+calls out of 150). Failures are therefore informative: whether an agent never models the signal,
+fixes on brute force, gives up with budget left, or explores too little before committing.
+
 | Task | Capability assessed | How success is checked | Failure modes observed | Quality control |
 |---|---|---|---|---|
 | `hidden-pattern-probe` | Working out a hidden rule from indirect feedback: modelling an opaque score from controlled probes, generating hypotheses, testing them offline, spending a query budget well | The separate verifier container reads the submission and call log recorded by the oracle service. Reward 1 only if the submitted set matches the hidden target and the budget was respected. | Never models the score and submits the best-scoring guess (a neighbourhood of the start); commits to brute-force reconstruction and runs out of time; spends the whole budget on exploratory probes | Canonical solution 1.0, no-op 0.0, four wrong attempts 0.0, tampering 0.0, grader unit tests, uniqueness of the answer (see below) |
